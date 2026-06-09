@@ -1,0 +1,56 @@
+<view class="container">
+  <view class="card user-card">
+    <open-data type="userAvatarUrl" class="avatar"></open-data>
+    <open-data type="userNickName" class="nickname"></open-data>
+    <text class="sub">家庭物品管家</text>
+  </view>
+
+  <view class="card stats-card">
+    <view class="stats-title">数据统计</view>
+    <view class="stats-grid">
+      <view class="stats-item">
+        <text class="stats-num">{{stats.itemCount}}</text>
+        <text class="stats-label">物品总数</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-num">{{stats.categoryCount}}</text>
+        <text class="stats-label">分类数量</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-num">{{stats.locationCount}}</text>
+        <text class="stats-label">存放位置</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-num warn">{{stats.alertCount}}</text>
+        <text class="stats-label">库存预警</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-num depleted">{{stats.depletedCount}}</text>
+        <text class="stats-label">已用完</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card menu-card">
+    <view class="menu-item" bindtap="goToCategories">
+      <text class="menu-text">管理分类</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goToLocations">
+      <text class="menu-text">管理存放位置</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goToSources">
+      <text class="menu-text">管理物品来源</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goToUnits">
+      <text class="menu-text">管理单位</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="footer">
+    <text>数据存储于微信云开发</text>
+  </view>
+</view>

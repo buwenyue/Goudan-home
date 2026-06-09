@@ -1,0 +1,37 @@
+<view class="container">
+  <view class="card">
+    <view class="add-row">
+      <input class="add-input" placeholder="输入来源名称" value="{{inputValue}}" bindinput="onInput" confirm-type="done" bindconfirm="addSource" />
+      <view class="add-btn btn-primary" bindtap="addSource">添加</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="list">
+      <view class="source-item {{dragIndex === index ? 'dragging' : ''}}" wx:for="{{sources}}" wx:key="index"
+        data-index="{{index}}"
+        catchlongpress="onLongPress"
+        catchtouchmove="onTouchMove"
+        catchtouchend="onTouchEnd"
+        style="{{dragIndex === index ? 'transform: translateY(' + dragOffset + 'px); z-index: 10;' : ''}}"
+      >
+        <view class="source-drag">☰</view>
+        <view wx:if="{{editIndex === index}}" class="source-edit">
+          <input class="edit-input" value="{{editValue}}" bindinput="onEditInput" confirm-type="done" bindconfirm="saveEdit" />
+          <view class="edit-actions">
+            <text class="edit-action save" bindtap="saveEdit">保存</text>
+            <text class="edit-action cancel" bindtap="cancelEdit">取消</text>
+          </view>
+        </view>
+        <view wx:else class="source-info">
+          <text class="source-name">{{item}}</text>
+          <view class="source-actions">
+            <text class="action-text" bindtap="startEdit" data-index="{{index}}">编辑</text>
+            <text class="action-text delete" bindtap="deleteSource" data-index="{{index}}">删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{sources.length === 0}}" class="empty-text">暂无来源，请添加</view>
+  </view>
+</view>

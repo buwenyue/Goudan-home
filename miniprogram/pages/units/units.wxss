@@ -1,0 +1,149 @@
+.add-row {
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+}
+
+.add-input {
+  flex: 1;
+  height: 76rpx;
+  background: var(--surface);
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  border: 1rpx solid transparent;
+  transition: all 0.2s ease;
+}
+
+.add-input:focus {
+  border-color: var(--primary-mid);
+  background: var(--card-bg);
+}
+
+.add-btn {
+  width: 120rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  font-size: 28rpx;
+  border-radius: 16rpx;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.source-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--border);
+  transition: transform 0.15s ease, background 0.2s;
+  background: transparent;
+}
+
+.source-item:last-child {
+  border-bottom: none;
+}
+
+.source-item.dragging {
+  background: var(--primary-soft);
+  opacity: 0.95;
+  box-shadow: 0 4rpx 20rpx rgba(74,69,64,0.1);
+}
+
+.source-drag {
+  font-size: 28rpx;
+  color: var(--text-grey);
+  padding: 8rpx;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.source-info {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 0;
+}
+
+.source-name {
+  font-size: 30rpx;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.source-actions {
+  display: flex;
+  gap: 20rpx;
+  flex-shrink: 0;
+}
+
+.action-text {
+  font-size: 26rpx;
+  color: var(--primary);
+  padding: 6rpx 14rpx;
+  background: var(--primary-soft);
+  border-radius: 10rpx;
+  font-weight: 500;
+}
+
+.action-text.delete {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.source-edit {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.edit-input {
+  flex: 1;
+  height: 72rpx;
+  background: var(--surface);
+  border-radius: 14rpx;
+  padding: 0 18rpx;
+  font-size: 28rpx;
+  border: 1rpx solid transparent;
+  box-sizing: border-box;
+}
+
+.edit-input:focus {
+  border-color: var(--primary-mid);
+  background: var(--card-bg);
+}
+
+.edit-actions {
+  display: flex;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.edit-action {
+  font-size: 24rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 10rpx;
+  font-weight: 500;
+}
+
+.edit-action.save {
+  color: #fff;
+  background: var(--primary);
+}
+
+.edit-action.cancel {
+  color: var(--text-grey);
+  background: var(--surface);
+}
+
+.empty-text {
+  text-align: center;
+  padding: 60rpx 0;
+  color: var(--text-grey);
+  font-size: 28rpx;
+}

@@ -1,0 +1,85 @@
+.item-name {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 24rpx;
+  text-align: center;
+}
+
+.log-item {
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}
+
+.log-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  margin-top: 8rpx;
+  flex-shrink: 0;
+}
+
+.log-dot.purchase {
+  background: var(--primary);
+}
+
+.log-dot.use {
+  background: var(--danger);
+}
+
+.log-dot.add {
+  background: #5B8C5A;
+}
+
+.log-dot.edit {
+  background: #E8A838;
+}
+
+.log-dot.purchase_invalid {
+  background: #E8A838;
+}
+
+.log-dot.purchase_restore {
+  background: #E8A838;
+}
+
+.log-body {
+  flex: 1;
+}
+
+.log-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.log-type {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.log-time {
+  font-size: 22rpx;
+  color: var(--text-grey);
+}
+
+.log-desc {
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.empty-text {
+  text-align: center;
+  color: var(--text-grey);
+  font-size: 26rpx;
+  padding: 40rpx 0;
+}

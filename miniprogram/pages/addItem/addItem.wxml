@@ -1,0 +1,130 @@
+<view class="container">
+  <view class="compact-card">
+    <!-- 必填 -->
+    <view class="compact-row required-row">
+      <view class="compact-label required">物品名称</view>
+      <input class="compact-input" placeholder="例如：抽纸" value="{{form.name}}" bindinput="onNameInput" />
+    </view>
+
+    <view class="compact-row required-row">
+      <view class="compact-label required">存放位置</view>
+      <picker mode="selector" range="{{locations}}" range-key="name" value="{{locationIndex}}" bindchange="onLocationChange" style="flex:1;">
+        <view class="compact-picker {{form.locationId ? '' : 'placeholder'}}">{{locationName || '请选择'}}</view>
+      </picker>
+      <picker wx:if="{{selectedLocation && selectedLocation.children && selectedLocation.children.length > 0}}" mode="selector" range="{{selectedLocation.children}}" range-key="name" value="{{subLocationIndex}}" bindchange="onSubLocationChange" style="flex:1;">
+        <view class="compact-picker sub {{subLocationName ? '' : 'placeholder'}}">{{subLocationName || '具体位置'}}</view>
+      </picker>
+    </view>
+
+    <!-- 分类 -->
+    <view class="compact-row">
+      <view class="compact-label">分类</view>
+      <picker mode="selector" range="{{categories}}" range-key="name" value="{{categoryIndex}}" bindchange="onCategoryChange" style="flex:1;">
+        <view class="compact-picker {{form.categoryId ? '' : 'placeholder'}}">{{categoryIcon}} {{categoryName || '选分类'}}</view>
+      </picker>
+    </view>
+
+    <!-- 补货时间（仅新建） -->
+    <view class="compact-row" wx:if="{{!isEdit}}">
+      <view class="compact-label">补货时间</view>
+      <picker mode="date" value="{{form.purchaseDate}}" bindchange="onPurchaseDateChange" style="flex:1;">
+        <view class="compact-picker {{form.purchaseDate ? '' : 'placeholder'}}">{{form.purchaseDate || '选日期'}}</view>
+      </picker>
+    </view>
+
+    <!-- 数量 + 单位（仅新建） -->
+    <view class="compact-row" wx:if="{{!isEdit}}">
+      <view class="compact-label">数量</view>
+      <input class="compact-input" type="digit" placeholder="0" value="{{form.quantity}}" bindinput="onQuantityInput" style="flex:1;" />
+      <picker mode="selector" range="{{unitOptions}}" value="{{unitIndex}}" bindchange="onUnitChange" style="flex:1;">
+        <view class="compact-picker">{{form.unit || '个'}}</view>
+      </picker>
+    </view>
+
+    <!-- 预警阈值 -->
+    <view class="compact-row">
+      <view class="compact-label">预警阈值</view>
+      <input class="compact-input" type="number" placeholder="低于此数量提醒" value="{{form.alertThreshold}}" bindinput="onAlertInput" />
+      <text style="color:var(--text-secondary);font-size:26rpx;">{{form.unit || '件'}}</text>
+    </view>
+
+    <!-- 已用数量（仅编辑时显示） -->
+    <view class="compact-row" wx:if="{{isEdit}}">
+      <view class="compact-label">已用数量</view>
+      <input class="compact-input" type="digit" placeholder="0" value="{{form.usedQuantity}}" bindinput="onUsedQuantityInput" />
+    </view>
+
+    <!-- 日期联动 一行三列（仅新建） -->
+    <view class="compact-grid-3" wx:if="{{!isEdit}}">
+      <view class="compact-col">
+        <view class="compact-label">生产日期</view>
+        <picker mode="date" value="{{form.productionDate}}" bindchange="onProductionDateChange">
+          <view class="compact-picker {{form.productionDate ? '' : 'placeholder'}}">{{form.productionDate || '选日期'}}</view>
+        </picker>
+      </view>
+      <view class="compact-col">
+        <view class="compact-label">有效期(天)</view>
+        <input class="compact-input" type="number" placeholder="天数" value="{{form.validityDays}}" bindinput="onValidityDaysInput" />
+      </view>
+      <view class="compact-col">
+        <view class="compact-label">到期时间</view>
+        <picker mode="date" value="{{form.expirationDate}}" bindchange="onExpirationDateChange">
+          <view class="compact-picker {{form.expirationDate ? '' : 'placeholder'}}">{{form.expirationDate || '选日期'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 单价 + 总价 同排（仅新建） -->
+    <view class="compact-row" wx:if="{{!isEdit}}">
+      <view class="compact-label">单价</view>
+      <input class="compact-input" type="digit" placeholder="0.00" value="{{form.unitPrice}}" bindinput="onUnitPriceInput" />
+      <text style="color:var(--text-secondary);font-size:26rpx;">元</text>
+      <view class="compact-label" style="width:auto;margin-left:24rpx;">总价</view>
+      <input class="compact-input" type="digit" placeholder="0.00" value="{{form.totalPrice}}" bindinput="onTotalPriceInput" />
+      <text style="color:var(--text-secondary);font-size:26rpx;">元</text>
+    </view>
+
+    <!-- 来源（仅新建） -->
+    <view class="compact-row" wx:if="{{!isEdit}}">
+      <view class="compact-label">来源</view>
+      <picker mode="selector" range="{{sourceOptions}}" value="{{sourceIndex}}" bindchange="onSourceChange" style="flex:1;">
+        <view class="compact-picker {{form.source ? '' : 'placeholder'}}">{{form.source || '请选择补货来源'}}</view>
+      </picker>
+    </view>
+
+    <!-- 是否已用完 -->
+    <view class="compact-row" bindtap="toggleIsDepleted">
+      <view class="compact-label">是否已用完</view>
+      <view class="compact-switch {{form.isDepleted ? 'on' : ''}}">
+        <view class="switch-dot"></view>
+      </view>
+    </view>
+
+    <!-- 备注 -->
+    <view class="compact-row">
+      <view class="compact-label">备注</view>
+      <input class="compact-input" placeholder="品牌、规格等" value="{{form.remark}}" bindinput="onRemarkInput" maxlength="100" />
+    </view>
+
+    <!-- 照片 -->
+    <view class="compact-photo-row">
+      <view class="image-list">
+        <view class="image-wrap" wx:for="{{tempImages}}" wx:key="index">
+          <image class="image" src="{{item}}" mode="aspectFill" bindtap="previewImage" data-src="{{item}}" />
+          <view class="delete-btn" bindtap="deleteImage" data-index="{{index}}">×</view>
+          <view class="image-actions">
+            <view class="action-btn ai" bindtap="onAIRemoveBg" data-index="{{index}}">AI抠图</view>
+            <view class="action-btn normal" bindtap="onNormalRemoveBg" data-index="{{index}}">普通抠图</view>
+          </view>
+        </view>
+        <view wx:if="{{tempImages.length < 9}}" class="upload-btn" bindtap="chooseImage">
+          <text class="upload-icon">+</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="btn-primary submit" bindtap="submit">{{isEdit ? '保存修改' : '添加物品'}}</view>
+</view>
+
+<canvas type="2d" id="processCanvas" class="process-canvas"></canvas>

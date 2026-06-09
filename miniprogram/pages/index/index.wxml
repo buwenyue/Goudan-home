@@ -1,0 +1,192 @@
+<!-- 吸顶搜索+筛选栏 -->
+<view class="sticky-header {{showStickyFilter ? 'show' : ''}}">
+  <view class="search-bar" style="margin-bottom:0;">
+    <input class="search-input" type="text" placeholder="搜索物品名称或备注" value="{{keyword}}" bindinput="onInput" confirm-type="search" bindconfirm="onSearch" />
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+  <view class="filter-bar" style="margin-bottom:0;margin-top:16rpx;">
+    <picker mode="selector" range="{{locationOptions}}" range-key="name" value="{{locationIndex}}" bindchange="onLocationChange">
+      <view class="filter-item">
+        {{locationFilterName || '全部位置'}}
+        <text class="arrow">▼</text>
+      </view>
+    </picker>
+    <view class="filter-toggle {{filterExpired ? 'active' : ''}}" bindtap="toggleFilterExpired">已过期</view>
+    <view class="filter-toggle {{filterLowStock ? 'active' : ''}}" bindtap="toggleFilterLowStock">库存不足</view>
+    <view class="filter-toggle {{filterDepleted ? 'active' : ''}}" bindtap="toggleFilterDepleted">已用完</view>
+  </view>
+</view>
+
+<view class="container">
+  <view class="search-bar">
+    <input class="search-input" type="text" placeholder="搜索物品名称或备注" value="{{keyword}}" bindinput="onInput" confirm-type="search" bindconfirm="onSearch" />
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <view class="category-icons">
+    <view class="icon-item {{activeCategory === '' ? 'active' : ''}}" bindtap="filterByCategory" data-id="">
+      <view class="icon-circle" style="background: #F5ECE0;">📦</view>
+      <text class="icon-name">全部</text>
+    </view>
+    <view class="icon-item {{activeCategory === item._id ? 'active' : ''}}" wx:for="{{categories}}" wx:key="_id" bindtap="filterByCategory" data-id="{{item._id}}">
+      <view class="icon-circle" style="background: {{item.color || '#F5ECE0'}};">{{item.icon}}</view>
+      <text class="icon-name">{{item.name}}</text>
+    </view>
+  </view>
+
+  <view class="filter-bar">
+    <picker mode="selector" range="{{locationOptions}}" range-key="name" value="{{locationIndex}}" bindchange="onLocationChange">
+      <view class="filter-item">
+        {{locationFilterName || '全部位置'}}
+        <text class="arrow">▼</text>
+      </view>
+    </picker>
+    <view class="filter-toggle {{filterExpired ? 'active' : ''}}" bindtap="toggleFilterExpired">已过期</view>
+    <view class="filter-toggle {{filterLowStock ? 'active' : ''}}" bindtap="toggleFilterLowStock">库存不足</view>
+    <view class="filter-toggle {{filterDepleted ? 'active' : ''}}" bindtap="toggleFilterDepleted">已用完</view>
+  </view>
+
+  <view class="item-list" wx:if="{{items.length > 0}}">
+    <view class="swipe-item" wx:for="{{items}}" wx:key="_id">
+      <view class="swipe-actions">
+        <view class="swipe-btn depleted" catchtap="onMarkDepleted" data-id="{{item._id}}">已用完</view>
+        <view class="swipe-btn edit" catchtap="onEdit" data-id="{{item._id}}">编辑</view>
+        <view class="swipe-btn delete" catchtap="onDelete" data-id="{{item._id}}">删除</view>
+      </view>
+      <view class="item-card {{item._isDepleted ? 'depleted' : ''}}" catchtap="goToDetail" data-id="{{item._id}}" data-index="{{index}}"
+            bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd"
+            style="transform: translateX({{item.translateX}}px); transition: {{item.transition}};">
+        <text wx:if="{{item._isDepleted}}" class="card-corner-badge">已用完</text>
+        <image wx:if="{{item.images && item.images.length > 0}}" class="item-thumb" src="{{item.images[0]}}" mode="aspectFill" />
+        <view wx:elif="{{item.coverEmoji}}" class="item-thumb placeholder emoji-cover">
+          <text class="emoji-text">{{item.coverEmoji}}</text>
+        </view>
+        <view wx:else class="item-thumb placeholder">
+          <text class="placeholder-text">无图</text>
+        </view>
+        <view class="item-info">
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-meta">
+            <text class="meta-tag category" wx:if="{{item.categoryIcon}}">{{item.categoryIcon}}</text>
+            <text class="meta-tag location">{{item.locationName || '未指定位置'}}</text>
+          </view>
+          <view class="item-quantity">
+            <text class="remaining-num" bindtap="openQuickUse" data-id="{{item._id}}">{{item._remainingQty}}</text> {{item.unit || '件'}}
+            <text wx:if="{{item.alertThreshold && item._remainingQty <= item.alertThreshold}}" class="alert-badge">库存不足</text>
+            <text wx:if="{{item.expirationStatus === 'expired'}}" class="expired-badge">已过期</text>
+            <text wx:if="{{item.expirationStatus === 'near'}}" class="near-badge">即将过期</text>
+          </view>
+          <view class="item-remark" wx:if="{{item.remark}}">{{item.remark}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:else>
+    <text>暂无物品，点击底部按钮添加</text>
+  </view>
+</view>
+
+<!-- 底部中间添加按钮 -->
+<view class="fab-center" bindtap="openAddPanel">
+  <text class="fab-center-icon">+</text>
+</view>
+
+<!-- 添加方式选择面板 -->
+<view wx:if="{{showAddPanel}}" class="add-panel show">
+  <view class="add-panel-mask" bindtap="closeAddPanel"></view>
+  <view class="add-panel-content">
+    <view class="add-panel-option voice" bindtap="onVoiceInput">
+      <view class="add-panel-icon">🎤</view>
+      <view class="add-panel-label">语音输入</view>
+      <view class="add-panel-desc">您可以对我说"盐用完了"</view>
+    </view>
+    <view class="add-panel-divider"></view>
+    <view class="add-panel-option manual" bindtap="goToAdd">
+      <view class="add-panel-icon">✏️</view>
+      <view class="add-panel-label">手动创建</view>
+      <view class="add-panel-desc">逐项填写物品信息</view>
+    </view>
+    <view class="add-panel-cancel" bindtap="closeAddPanel">取消</view>
+  </view>
+</view>
+
+<!-- AI 语音面板 -->
+<view wx:if="{{showAIPanel}}" class="ai-panel show">
+  <view class="ai-panel-mask" bindtap="closeAIPanel"></view>
+  <view class="ai-panel-content">
+    <view class="ai-panel-header">
+      <text class="ai-title">AI 助手</text>
+      <view class="ai-close" bindtap="closeAIPanel">×</view>
+    </view>
+    <view class="ai-messages">
+      <view class="ai-msg {{msg.type}}" wx:for="{{aiMessages}}" wx:key="index">
+        <view class="ai-msg-bubble">{{msg.text}}</view>
+      </view>
+    </view>
+    <view class="ai-voice-hint" wx:if="{{isRecording}}">正在聆听，松开发送...</view>
+    <view class="ai-input-area">
+      <view class="ai-voice-btn {{isRecording ? 'recording' : ''}}" bindtap="toggleVoiceInput" bindlongpress="startVoiceInput" bindtouchend="stopVoiceInput" bindtouchcancel="stopVoiceInput">
+        <text>{{isRecording ? '...' : '🎙️'}}</text>
+      </view>
+      <input class="ai-input" placeholder="例如：抽纸用完了" value="{{aiInput}}" bindinput="onAIInput" confirm-type="send" bindconfirm="sendAICommand" />
+      <view class="ai-send-btn" bindtap="sendAICommand">发送</view>
+    </view>
+  </view>
+</view>
+
+<!-- 快捷使用弹窗 -->
+<view wx:if="{{showQuickUseModal}}" class="quick-use-modal show">
+  <view class="quick-use-mask" bindtap="closeQuickUse"></view>
+  <view class="quick-use-content">
+    <view class="quick-use-title">记录使用 — {{quickUseItem.name}}</view>
+    <view class="quick-use-info">剩余 {{quickUseItem._remainingQty}} {{quickUseItem.unit || '件'}}</view>
+    <view class="quick-use-tags">
+      <view class="quick-tag {{quickUseQty == 0.5 ? 'active' : ''}}" bindtap="setQuickUseQty" data-qty="0.5">半份</view>
+      <view class="quick-tag {{quickUseQty == 1 ? 'active' : ''}}" bindtap="setQuickUseQty" data-qty="1">1</view>
+      <view class="quick-tag {{quickUseQty == 2 ? 'active' : ''}}" bindtap="setQuickUseQty" data-qty="2">2</view>
+      <view class="quick-tag {{quickUseQty == 5 ? 'active' : ''}}" bindtap="setQuickUseQty" data-qty="5">5</view>
+    </view>
+    <input class="quick-use-input" type="digit" placeholder="输入使用数量" value="{{quickUseQty}}" bindinput="onQuickUseQtyInput" />
+    <view class="quick-use-actions">
+      <view class="quick-use-btn cancel" bindtap="closeQuickUse">取消</view>
+      <view class="quick-use-btn depleted" bindtap="onQuickDepleted">已用完</view>
+      <view class="quick-use-btn confirm" bindtap="confirmQuickUse">确认使用</view>
+    </view>
+  </view>
+</view>
+
+<!-- 删除确认弹窗 -->
+<view wx:if="{{showDeleteModal}}" class="delete-modal show">
+  <view class="delete-modal-mask" bindtap="closeDeleteModal"></view>
+  <view class="delete-modal-content">
+    <view class="delete-modal-title">确认{{deleteActionText}}</view>
+    <view class="delete-modal-body">
+      <view class="delete-info-row">
+        <text class="delete-info-label">物品名称</text>
+        <text class="delete-info-value">{{deleteItem.name}}</text>
+      </view>
+      <view class="delete-info-row">
+        <text class="delete-info-label">购买时间</text>
+        <text class="delete-info-value">{{deleteItem.purchaseDate || '未记录'}}</text>
+      </view>
+      <view class="delete-info-row">
+        <text class="delete-info-label">当前数量</text>
+        <text class="delete-info-value">{{deleteItem.quantity}} {{deleteItem.unit || '件'}}</text>
+      </view>
+      <view wx:if="{{deleteItem.newQuantity !== undefined}}" class="delete-info-row">
+        <text class="delete-info-label">操作后数量</text>
+        <text class="delete-info-value {{deleteItem.newQuantity <= 0 ? 'danger' : ''}}">{{deleteItem.newQuantity}} {{deleteItem.unit || '件'}}</text>
+      </view>
+    </view>
+    <view class="delete-modal-actions">
+      <view class="delete-modal-btn cancel" bindtap="closeDeleteModal">取消</view>
+      <view class="delete-modal-btn confirm" bindtap="confirmDeleteAction">确认</view>
+    </view>
+  </view>
+</view>
+
+<!-- 回到顶部 -->
+<view class="back-to-top {{showBackToTop ? 'show' : ''}}" bindtap="backToTop">
+  <text class="back-to-top-icon">↑</text>
+</view>

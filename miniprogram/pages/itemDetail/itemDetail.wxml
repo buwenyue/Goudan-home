@@ -1,0 +1,280 @@
+<view class="container">
+  <swiper wx:if="{{item.images && item.images.length > 0}}" class="image-swiper" indicator-dots autoplay circular>
+    <swiper-item wx:for="{{item.images}}" wx:key="index">
+      <image class="swiper-image" src="{{item}}" mode="aspectFill" bindtap="previewImage" data-current="{{item}}" />
+    </swiper-item>
+  </swiper>
+
+  <view wx:elif="{{item.coverEmoji}}" class="emoji-hero">
+    <text class="emoji-hero-text">{{item.coverEmoji}}</text>
+  </view>
+
+  <view class="card">
+    <view class="detail-header">
+      <text class="detail-name">{{item.name}}</text>
+      <view class="detail-actions">
+        <text class="action-btn edit" bindtap="goEdit">编辑</text>
+        <text class="action-btn delete" bindtap="onDelete">删除</text>
+      </view>
+    </view>
+
+    <!-- 统计卡片 -->
+    <view class="stats-row">
+      <view class="stat-card">
+        <text class="stat-num">{{stats.totalQty || 0}}</text>
+        <text class="stat-label">总数量</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-num {{stats.remainingQty <= 0 ? 'zero' : ''}}">{{stats.remainingQty || 0}}</text>
+        <text class="stat-label">剩余</text>
+      </view>
+      <view class="stat-card" bindtap="openEditUsed">
+        <text class="stat-num">{{stats.usedQty || 0}}</text>
+        <text class="stat-label">已用</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-num">{{stats.totalPrice ? '¥' + stats.totalPrice : '-'}}</text>
+        <text class="stat-label">总花费</text>
+      </view>
+    </view>
+
+    <view class="detail-meta">
+      <view class="meta-row">
+        <text class="meta-label">分类</text>
+        <text class="meta-value">{{categoryIcon}} {{categoryName || '未分类'}}</text>
+      </view>
+      <view class="meta-row">
+        <text class="meta-label">存放位置</text>
+        <text class="meta-value">{{locationName || '未指定'}}</text>
+      </view>
+      <view class="meta-row">
+        <text class="meta-label">有效期</text>
+        <view class="meta-value">
+          <text>{{expirationRange || '-'}}</text>
+          <text wx:if="{{expirationStatus === 'expired'}}" class="status-badge expired">已过期</text>
+          <text wx:if="{{expirationStatus === 'near'}}" class="status-badge near">即将过期</text>
+        </view>
+      </view>
+      <view class="meta-row">
+        <text class="meta-label">预警阈值</text>
+        <text class="meta-value">{{item.alertThreshold !== undefined && item.alertThreshold !== null ? item.alertThreshold + ' ' + (item.unit || '件') : '-'}}</text>
+      </view>
+      <view class="meta-row">
+        <text class="meta-label">状态</text>
+        <text class="meta-value {{item.isDepleted ? 'depleted-text' : ''}}">{{item.isDepleted ? '已用完' : '使用中'}}</text>
+      </view>
+      <view class="meta-row">
+        <text class="meta-label">备注</text>
+        <text class="meta-value remark {{item.remark ? 'has-content' : ''}}">{{item.remark || '-'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 补货记录 -->
+  <view class="card">
+    <view class="section-header">
+      <text class="section-title">补货记录</text>
+      <view class="section-btn" bindtap="openAddPurchase">+ 添加</view>
+    </view>
+    <view wx:if="{{item.purchaseRecords && item.purchaseRecords.length > 0}}">
+      <view class="purchase-item {{pr.isInvalid ? 'invalid' : ''}}" wx:for="{{item.purchaseRecords}}" wx:for-item="pr" wx:key="id" bindtap="onPurchaseRecordTap" data-id="{{pr.id}}">
+        <view class="purchase-main">
+          <text class="purchase-qty">+{{pr.quantity}} {{item.unit || '件'}}</text>
+          <text class="purchase-price" wx:if="{{pr.totalPrice}}">¥{{pr.totalPrice}}</text>
+        </view>
+        <view class="purchase-sub">
+          <text class="purchase-date">{{pr.purchaseDate || '未记录日期'}}</text>
+          <text class="purchase-remaining">剩 {{pr.quantity - (pr.usedQty || 0)}} {{item.unit || '件'}}</text>
+          <text wx:if="{{pr.expirationDate}}" class="purchase-exp">到期 {{pr.expirationDate}}</text>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-text">暂无补货记录</view>
+  </view>
+
+  <!-- 操作记录入口 -->
+  <view class="card log-entry-card" bindtap="goToLogs">
+    <view class="log-entry-row">
+      <text class="log-entry-text">操作记录</text>
+      <view class="log-entry-arrow">
+        <text class="log-entry-count">{{logs.length || 0}} 条</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 添加补货记录弹窗 -->
+<view wx:if="{{showAddPurchase}}" class="modal show">
+  <view class="modal-mask" bindtap="closeAddPurchase"></view>
+  <view class="modal-content">
+    <view class="modal-title">添加补货记录</view>
+    <view class="modal-row">
+      <text class="modal-label">补货数量</text>
+      <input class="modal-input" type="digit" placeholder="0" value="{{purchaseForm.quantity}}" bindinput="onPurchaseQtyInput" />
+    </view>
+    <view class="modal-row">
+      <text class="modal-label">单价</text>
+      <input class="modal-input" type="digit" placeholder="0.00" value="{{purchaseForm.unitPrice}}" bindinput="onPurchaseUnitPriceInput" />
+    </view>
+    <view class="modal-row">
+      <text class="modal-label">总价</text>
+      <input class="modal-input" type="digit" placeholder="0.00" value="{{purchaseForm.totalPrice}}" bindinput="onPurchaseTotalPriceInput" />
+    </view>
+    <view class="modal-row">
+      <text class="modal-label">补货日期</text>
+      <picker class="modal-picker" mode="date" value="{{purchaseForm.purchaseDate}}" bindchange="onPurchaseDateChange">
+        <view class="modal-input {{purchaseForm.purchaseDate ? '' : 'placeholder'}}">{{purchaseForm.purchaseDate || '选择日期'}}</view>
+      </picker>
+    </view>
+    <view class="modal-row">
+      <text class="modal-label">到期日期</text>
+      <picker class="modal-picker" mode="date" value="{{purchaseForm.expirationDate}}" bindchange="onPurchaseExpirationChange">
+        <view class="modal-input {{purchaseForm.expirationDate ? '' : 'placeholder'}}">{{purchaseForm.expirationDate || '选择日期（可选）'}}</view>
+      </picker>
+    </view>
+    <view class="modal-row">
+      <text class="modal-label">来源</text>
+      <picker class="modal-picker" mode="selector" range="{{sourceOptions}}" value="{{sourceIndex}}" bindchange="onPurchaseSourceChange">
+        <view class="modal-input {{purchaseForm.source ? '' : 'placeholder'}}">{{purchaseForm.source || '请选择'}}</view>
+      </picker>
+    </view>
+    <view class="modal-row">
+      <text class="modal-label">备注</text>
+      <input class="modal-input" placeholder="例如：双十一囤货" value="{{purchaseForm.remark}}" bindinput="onPurchaseRemarkInput" />
+    </view>
+    <view class="modal-actions">
+      <view class="modal-btn cancel" bindtap="closeAddPurchase">取消</view>
+      <view class="modal-btn confirm" bindtap="confirmAddPurchase">确认</view>
+    </view>
+  </view>
+</view>
+
+<!-- 补货记录详情弹窗 -->
+<view wx:if="{{showPurchaseDetail}}" class="modal show">
+  <view class="modal-mask" bindtap="closePurchaseDetail"></view>
+  <view class="modal-content">
+    <view class="modal-title">{{purchaseEditMode ? '编辑补货记录' : '补货记录详情'}}</view>
+    <view wx:if="{{selectedPurchaseRecord.isInvalid && !purchaseEditMode}}" class="invalid-hint">该批次未使用的数量（{{selectedPurchaseRecord.quantity - (selectedPurchaseRecord.usedQty || 0)}} {{item.unit || '件'}}）已失效，数量不计入总数</view>
+
+    <!-- 查看模式 -->
+    <block wx:if="{{!purchaseEditMode}}">
+      <view class="detail-row" wx:if="{{selectedPurchaseRecord}}">
+        <text class="detail-label">数量</text>
+        <text class="detail-value">{{selectedPurchaseRecord.quantity}} {{item.unit || '件'}}（剩 {{selectedPurchaseRecord.quantity - (selectedPurchaseRecord.usedQty || 0)}}）</text>
+      </view>
+      <view class="detail-row" wx:if="{{selectedPurchaseRecord}}">
+        <text class="detail-label">单价</text>
+        <text class="detail-value">{{selectedPurchaseRecord.unitPrice !== null ? '¥' + selectedPurchaseRecord.unitPrice : '-'}}</text>
+      </view>
+      <view class="detail-row" wx:if="{{selectedPurchaseRecord}}">
+        <text class="detail-label">总价</text>
+        <text class="detail-value">{{selectedPurchaseRecord.totalPrice !== null ? '¥' + selectedPurchaseRecord.totalPrice : '-'}}</text>
+      </view>
+      <view class="detail-row" wx:if="{{selectedPurchaseRecord}}">
+        <text class="detail-label">补货日期</text>
+        <text class="detail-value">{{selectedPurchaseRecord.purchaseDate || '-'}}</text>
+      </view>
+      <view class="detail-row" wx:if="{{selectedPurchaseRecord}}">
+        <text class="detail-label">到期日期</text>
+        <text class="detail-value">{{selectedPurchaseRecord.expirationDate || '-'}}</text>
+      </view>
+      <view class="detail-row" wx:if="{{selectedPurchaseRecord}}">
+        <text class="detail-label">来源</text>
+        <text class="detail-value">{{selectedPurchaseRecord.source || '-'}}</text>
+      </view>
+      <view class="detail-row" wx:if="{{selectedPurchaseRecord && selectedPurchaseRecord.isInvalid}}">
+        <text class="detail-label">失效原因</text>
+        <text class="detail-value">{{selectedPurchaseRecord.invalidReason || '-'}}</text>
+      </view>
+      <view class="detail-row" wx:if="{{selectedPurchaseRecord}}">
+        <text class="detail-label">备注</text>
+        <text class="detail-value">{{selectedPurchaseRecord.remark || '-'}}</text>
+      </view>
+      <view class="detail-row" wx:if="{{selectedPurchaseRecord}}">
+        <text class="detail-label">添加时间</text>
+        <text class="detail-value">{{selectedPurchaseRecord.createTimeStr || '-'}}</text>
+      </view>
+    </block>
+
+    <!-- 编辑模式 -->
+    <block wx:if="{{purchaseEditMode}}">
+      <view class="modal-row">
+        <text class="modal-label">数量</text>
+        <input class="modal-input" type="digit" placeholder="0" value="{{editPurchaseForm.quantity}}" bindinput="onEditPurchaseQtyInput" />
+      </view>
+      <view class="modal-row">
+        <text class="modal-label">单价</text>
+        <input class="modal-input" type="digit" placeholder="0.00" value="{{editPurchaseForm.unitPrice}}" bindinput="onEditPurchaseUnitPriceInput" />
+      </view>
+      <view class="modal-row">
+        <text class="modal-label">总价</text>
+        <input class="modal-input" type="digit" placeholder="0.00" value="{{editPurchaseForm.totalPrice}}" bindinput="onEditPurchaseTotalPriceInput" />
+      </view>
+      <view class="modal-row">
+        <text class="modal-label">补货日期</text>
+        <picker class="modal-picker" mode="date" value="{{editPurchaseForm.purchaseDate}}" bindchange="onEditPurchaseDateChange">
+          <view class="modal-input {{editPurchaseForm.purchaseDate ? '' : 'placeholder'}}">{{editPurchaseForm.purchaseDate || '选择日期'}}</view>
+        </picker>
+      </view>
+      <view class="modal-row">
+        <text class="modal-label">到期日期</text>
+        <picker class="modal-picker" mode="date" value="{{editPurchaseForm.expirationDate}}" bindchange="onEditPurchaseExpChange">
+          <view class="modal-input {{editPurchaseForm.expirationDate ? '' : 'placeholder'}}">{{editPurchaseForm.expirationDate || '选择日期（可选）'}}</view>
+        </picker>
+      </view>
+      <view class="modal-row">
+        <text class="modal-label">来源</text>
+        <picker class="modal-picker" mode="selector" range="{{sourceOptions}}" value="{{sourceIndex}}" bindchange="onEditPurchaseSourceChange">
+          <view class="modal-input {{editPurchaseForm.source ? '' : 'placeholder'}}">{{editPurchaseForm.source || '请选择'}}</view>
+        </picker>
+      </view>
+      <view class="modal-row">
+        <text class="modal-label">备注</text>
+        <input class="modal-input" placeholder="填写备注" value="{{editPurchaseForm.remark}}" bindinput="onEditPurchaseRemarkInput" />
+      </view>
+    </block>
+
+    <view class="modal-actions">
+      <view wx:if="{{!purchaseEditMode && !selectedPurchaseRecord.isInvalid}}" class="modal-btn cancel" bindtap="markPurchaseInvalid">标记为失效</view>
+      <view wx:if="{{!purchaseEditMode && selectedPurchaseRecord.isInvalid}}" class="modal-btn confirm" bindtap="restorePurchaseRecord">恢复为正常</view>
+      <view wx:if="{{!purchaseEditMode}}" class="modal-btn confirm" bindtap="togglePurchaseEditMode">编辑</view>
+      <view wx:if="{{purchaseEditMode}}" class="modal-btn cancel" bindtap="togglePurchaseEditMode">取消</view>
+      <view wx:if="{{purchaseEditMode}}" class="modal-btn confirm" bindtap="savePurchaseEdit">保存</view>
+      <view class="modal-btn cancel" bindtap="closePurchaseDetail">关闭</view>
+    </view>
+  </view>
+</view>
+
+<!-- 使用记录弹窗 -->
+<view wx:if="{{showUsePanel}}" class="modal show">
+  <view class="modal-mask" bindtap="closeUsePanel"></view>
+  <view class="modal-content">
+    <view class="modal-title">记录使用</view>
+    <view class="modal-info">剩余 {{stats.remainingQty}} {{item.unit || '件'}}</view>
+    <view class="modal-row">
+      <text class="modal-label">使用数量</text>
+      <input class="modal-input" type="digit" placeholder="0" value="{{useQty}}" bindinput="onUseQtyInput" />
+    </view>
+    <view class="modal-actions">
+      <view class="modal-btn cancel" bindtap="closeUsePanel">取消</view>
+      <view class="modal-btn confirm" bindtap="confirmUse">确认</view>
+    </view>
+  </view>
+</view>
+
+<!-- 修改已用数量弹窗 -->
+<view wx:if="{{showEditUsedPanel}}" class="modal show">
+  <view class="modal-mask" bindtap="closeEditUsed"></view>
+  <view class="modal-content">
+    <view class="modal-title">修改已用数量</view>
+    <view class="modal-info">总数量 {{stats.totalQty}} {{item.unit || '件'}}</view>
+    <view class="modal-row">
+      <text class="modal-label">已用数量</text>
+      <input class="modal-input" type="digit" placeholder="请输入已用数量" value="{{editUsedQty}}" bindinput="onEditUsedQtyInput" />
+    </view>
+    <view class="modal-actions">
+      <view class="modal-btn cancel" bindtap="closeEditUsed">取消</view>
+      <view class="modal-btn confirm" bindtap="confirmEditUsed">确认</view>
+    </view>
+  </view>
+</view>

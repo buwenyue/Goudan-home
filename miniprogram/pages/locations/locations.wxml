@@ -1,0 +1,91 @@
+<view class="page">
+  <view class="container">
+    <!-- 列表 -->
+    <view class="list" wx:if="{{list.length > 0}}">
+      <view class="location-card card" wx:for="{{list}}" wx:key="_id">
+        <!-- 编辑模式 -->
+        <view class="card-edit" wx:if="{{editId === item._id}}">
+          <view class="edit-section">
+            <text class="edit-label">位置名称</text>
+            <input class="edit-input" value="{{editName}}" bindinput="onEditNameInput" placeholder="位置名称，如：卧室" />
+          </view>
+          <view class="edit-section">
+            <text class="edit-label">细分位置</text>
+            <view class="sub-input-list">
+              <view class="sub-input-row" wx:for="{{editSubs}}" wx:for-item="sub" wx:key="id" wx:for-index="sIdx">
+                <input class="sub-input" value="{{sub.name}}" bindinput="onEditSubInput" data-index="{{sIdx}}" placeholder="如：衣柜" />
+                <text class="sub-remove" bindtap="removeEditSub" data-index="{{sIdx}}">删除</text>
+              </view>
+              <view class="sub-input-row new">
+                <input class="sub-input" value="{{editSubInput}}" bindinput="onEditSubNewInput" confirm-type="done" bindconfirm="addEditSub" placeholder="添加子位置" />
+                <text class="sub-add-text" bindtap="addEditSub">添加</text>
+              </view>
+            </view>
+          </view>
+          <view class="edit-actions">
+            <view class="edit-btn save" bindtap="saveEdit"><text>保存</text></view>
+            <view class="edit-btn cancel" bindtap="cancelEdit"><text>取消</text></view>
+          </view>
+        </view>
+
+        <!-- 展示模式 -->
+        <view class="card-body" wx:else>
+          <view class="card-main">
+            <view class="card-left">
+              <text class="card-name">{{item.name}}</text>
+              <view class="card-actions">
+                <text class="action" bindtap="startEdit" data-item="{{item}}">编辑</text>
+                <text class="action delete {{item.itemCount > 0 ? 'disabled' : ''}}" bindtap="deleteLocation" data-item="{{item}}">删除</text>
+              </view>
+            </view>
+            <view class="count-corner {{item.itemCount > 0 ? 'active' : ''}}">
+              <text>{{item.itemCount}}</text>
+            </view>
+          </view>
+
+          <!-- 子位置标签 -->
+          <view class="children-tags" wx:if="{{item.children.length > 0}}">
+            <view class="tag" wx:for="{{item.children}}" wx:for-item="child" wx:key="id">
+              <text>{{child.name}}-{{child.itemCount}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:else>
+      <text>暂无位置，点击下方按钮添加</text>
+    </view>
+  </view>
+
+  <!-- 底部添加区域 -->
+  <view class="bottom-bar">
+    <view wx:if="{{!showAddForm}}" class="btn-primary bottom-btn" bindtap="toggleAddForm">
+      <text>+ 添加位置</text>
+    </view>
+
+    <view wx:if="{{showAddForm}}" class="add-form card">
+      <view class="form-row">
+        <text class="form-label required">位置名称</text>
+        <input class="form-input" value="{{addName}}" bindinput="onAddNameInput" placeholder="如：卧室" confirm-type="done" />
+      </view>
+      <view class="form-row">
+        <text class="form-label">细分位置</text>
+        <view class="sub-input-list">
+          <view class="sub-input-row" wx:for="{{addSubs}}" wx:for-item="sub" wx:key="id" wx:for-index="sIdx">
+            <input class="sub-input" value="{{sub.name}}" bindinput="onAddSubInput" data-index="{{sIdx}}" placeholder="如：衣柜" />
+            <text class="sub-remove" bindtap="removeAddSub" data-index="{{sIdx}}">删除</text>
+          </view>
+          <view class="sub-add-row" bindtap="addSubInput">
+            <text class="sub-add-icon">+</text>
+            <text class="sub-add-text">添加细分位置</text>
+          </view>
+        </view>
+      </view>
+      <view class="form-actions">
+        <view class="btn-primary" bindtap="confirmAdd">确认添加</view>
+        <view class="btn-cancel" bindtap="toggleAddForm">取消</view>
+      </view>
+    </view>
+  </view>
+</view>

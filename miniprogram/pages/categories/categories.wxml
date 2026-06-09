@@ -1,0 +1,66 @@
+<view class="container">
+  <view class="input-bar card">
+    <view class="add-icon" bindtap="toggleAddIconPicker">
+      <text class="icon-text">{{addIcon}}</text>
+    </view>
+    <input class="add-input" placeholder="新建分类名称" value="{{inputValue}}" bindinput="onInput" confirm-type="done" bindconfirm="addCategory" />
+    <view class="btn-primary add-btn" bindtap="addCategory">添加</view>
+  </view>
+
+  <view class="icon-picker" wx:if="{{showAddIconPicker}}">
+    <view class="icon-grid">
+      <view class="icon-item {{addIcon === icon ? 'active' : ''}}" wx:for="{{iconOptions}}" wx:key="*this" wx:for-item="icon" bindtap="selectAddIcon" data-icon="{{icon}}">
+        <text>{{icon}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="grid" wx:if="{{list.length > 0}}">
+    <view class="category-card card" wx:for="{{list}}" wx:key="_id">
+      <view class="card-body" wx:if="{{editId !== item._id}}">
+        <view class="card-header">
+          <view class="card-title">
+            <text class="card-icon">{{item.icon || '📦'}}</text>
+            <text class="card-name">{{item.name}}</text>
+          </view>
+          <view class="usage-badge {{item.itemCount > 0 ? 'active' : ''}}">
+            <text>{{item.itemCount}} 个物品</text>
+          </view>
+        </view>
+        <view class="card-actions">
+          <view class="action-btn edit" bindtap="startEdit" data-item="{{item}}">
+            <text>编辑</text>
+          </view>
+          <view class="action-btn delete {{item.itemCount > 0 ? 'disabled' : ''}}" bindtap="deleteCategory" data-item="{{item}}">
+            <text>删除</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="card-edit" wx:if="{{editId === item._id}}">
+        <view class="edit-icon-row">
+          <text class="edit-label">图标</text>
+          <view class="edit-current-icon"><text>{{editIcon}}</text></view>
+        </view>
+        <view class="edit-icon-grid">
+          <view class="edit-icon-item {{editIcon === icon ? 'active' : ''}}" wx:for="{{iconOptions}}" wx:key="*this" wx:for-item="icon" bindtap="selectEditIcon" data-icon="{{icon}}">
+            <text>{{icon}}</text>
+          </view>
+        </view>
+        <input class="edit-input" value="{{editName}}" bindinput="onEditInput" focus confirm-type="done" bindconfirm="saveEdit" />
+        <view class="edit-actions">
+          <view class="edit-btn save" bindtap="saveEdit">
+            <text>保存</text>
+          </view>
+          <view class="edit-btn cancel" bindtap="cancelEdit">
+            <text>取消</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:else>
+    <text>暂无分类，上方输入添加</text>
+  </view>
+</view>

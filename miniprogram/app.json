@@ -1,0 +1,41 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/addItem/addItem",
+    "pages/itemDetail/itemDetail",
+    "pages/itemLogs/itemLogs",
+    "pages/categories/categories",
+    "pages/locations/locations",
+    "pages/mine/mine",
+    "pages/sources/sources",
+    "pages/units/units"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#D9665B",
+    "navigationBarTitleText": "狗蛋的家",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#A89F93",
+    "selectedColor": "#D9665B",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "清单",
+        "iconPath": "images/list.png",
+        "selectedIconPath": "images/list_active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "images/my.png",
+        "selectedIconPath": "images/my_active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}
